@@ -1,63 +1,118 @@
-# **Task 2: Dockerizing the Rails Application**
+# 🚀 Task 3: Deploying Rails App with MySQL in Docker
 
-## **📌 Overview**
-This task involves containerizing a **Ruby on Rails application** using Docker. The goal is to create a **Dockerfile**, build a **Docker image**, and run the Rails app inside a container while making it accessible from a browser.
-
----
-
-## **⚙️ Setting Up the Dockerized Rails App**
-
-### **1️⃣ Create a `Dockerfile`**
-Create a file named `Dockerfile` in the project root with the following content:
-
-![Screenshot 2025-03-16 012844](https://github.com/user-attachments/assets/53ae15e4-da1e-4573-ab27-2d375e1a0e18)
+## 📌 Overview
+This document outlines the steps taken to **deploy a Rails application in a Docker container**, with a separate **MySQL database container**, ensuring **secure internal networking**.
 
 ---
 
-### **2️⃣ Create a `.dockerignore` File**
-This prevents unnecessary files from being copied into the Docker image:
+## 📌 Steps Taken
 
-```
-.git
-.github
-```  
-
----
-
-### **3️⃣ Build the Docker Image**
-Run the following command to build the image:
-```bash
-docker build -t myrailsapp .
+### 1️⃣ Set Up Docker Network
+Created a network to allow communication between the Rails app and MySQL:
+```sh
+docker network create my_app_network
 ```
 
 ---
 
-### **4️⃣ Run the Container**
-Start the Rails application container:
-```bash
-docker run -d -p 3000:3000 myrailsapp
+### 2️⃣ Set Up MySQL in a Separate Docker Container
+The MySQL database should **not be exposed to the host** and should be **accessible only within the Docker network**.
+
+```sh
+docker run --name mysql-db \
+    --network my_app_network \
+    -e MYSQL_ROOT_PASSWORD=student \
+    -e MYSQL_DATABASE=rails_app_db \
+    -e MYSQL_USER=jyoti \
+    -e MYSQL_PASSWORD=jyoti \
+    -d mysql:latest
 ```
-This will start the Rails app inside Docker and expose it on port 3000 of VirtualMachine.
 
-![Screenshot 2025-03-16 013211](https://github.com/user-attachments/assets/aa581e7b-65ba-43e6-9350-121a374829ef)
+---
+
+### 3️⃣ Configure `database.yml` in Rails
+Updated `config/database.yml` to match the MySQL container settings:
+
+```yaml
+default: &default
+  adapter: mysql2
+  encoding: utf8
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  username: <%= ENV.fetch("DATABASE_USERNAME", "jyoti") %>
+  password: <%= ENV.fetch("DATABASE_PASSWORD", "jyoti") %>
+  host: <%= ENV.fetch("DATABASE_HOST", "mysql-db") %> 
+  port: 3306
+  database: <%= ENV.fetch("DATABASE_NAME", "rails_app_db") %>
+
+development:
+  <<: *default
+```
+
+---
+### 4️⃣ Configure Gemfile 
+Initially sqlite was mentioned, which i changed to mysql2
+```yaml
+gem "mysql2"
+```
+---
+### 5️⃣ Add port in virtualBox
+To access rails_app on host machine, i added port 8080 in virtualBox
+![Screenshot 2025-03-17 201724](https://github.com/user-attachments/assets/87be9904-b23c-4742-aeb8-d29b83141c5b)
 
 
 ---
 
-## **🌍 Accessing the Rails App from a Browser**
+### 6️⃣ Build and Run the Rails App Container
+First, build the Docker image for the Rails app:
+```sh
+docker build -t my-rails-app .
+```
 
-### **Using VirtualBox Port Forwarding (For NAT Network)**
-![Screenshot 2025-03-16 014559](https://github.com/user-attachments/assets/7a2f2ad5-2e5b-499a-ac65-c48a2ae04d27)
+Then, start the Rails container, ensuring it **connects to MySQL internally**:
+```sh
+docker run --name my-rails-container \
+    --network my_app_network \
+    -p 8080:3000 \
+    -e DATABASE_USERNAME=jyoti \
+    -e DATABASE_PASSWORD=jyoti \
+    -e DATABASE_HOST=mysql-db \
+    -e DATABASE_NAME=rails_app_db \
+    -d my-rails-app
+```
 
-   ```
-   http://localhost:3000
-   ```
-![Screenshot 2025-03-16 014335](https://github.com/user-attachments/assets/729b1878-1039-4ac6-84e6-2297fa8aaef5)
 
+👉 **Running on host machine:**
+- Open `http://localhost:8080` in the browser to check if the Rails app is working.
+---
+### 7️⃣ Ensuring DB is not exposed to host/external network
+![Screenshot 2025-03-17 194354](https://github.com/user-attachments/assets/26aa0a0f-638e-4066-866b-cb473ddbb6d0)
+Ports of mysql container indicate its not exposed to host/external network
 
 ---
-### **🔹 Tasks completed:**
-✅ Dockerized a Rails application  
-✅ Built and ran a Rails container  
-✅ Configured VirtualBox networking to access Rails from Windows  
+
+### 8️⃣ Migrated the Database
+![WhatsApp Image 2025-03-16 at 03 01 44_76139824](https://github.com/user-attachments/assets/4baa1971-a91e-424f-9370-f7edef559d6b)
+
+Since Rails had pending migrations, we ran:
+```sh
+docker exec -it my-rails-container bin/rails db:migrate
+```
+---
+### 9️⃣ Using MySQL
+To access MySQL, run
+```sh
+docker exec -it mysql-db mysql -u jyoti -p
+```
+![Screenshot 2025-03-17 202217](https://github.com/user-attachments/assets/4bdd9526-8d7e-4678-bafe-c5f25f272582)
+
+Created an account and posted an image to test database
+
+![Screenshot 2025-03-17 194859](https://github.com/user-attachments/assets/348424de-4768-4782-bf0d-4632b8ed53f8)
+![Screenshot 2025-03-17 202323](https://github.com/user-attachments/assets/4eb8dfd9-8e1a-428d-8a71-316500760627)
+
+To leave mysql :
+```sh
+exit
+```
+---
 
