@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+  mysql-db:
+    image: mysql:latest
+    container_name: mysql-db
+    restart: unless-stopped
+    networks:
+      - my_app_network
+    environment:
+      MYSQL_ROOT_PASSWORD: student
+      MYSQL_DATABASE: rails_app_db
+      MYSQL_USER: jyoti
+      MYSQL_PASSWORD: jyoti
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  rails-app:
+    build: .
+    deploy:
+      replicas: 3  # ✅ Load balancing between 3 Rails app instances
+    restart: unless-stopped
+    networks:
+      - my_app_network
+    environment:
+      DATABASE_HOST: mysql-db
+      DATABASE_USER: jyoti
+      DATABASE_PASSWORD: jyoti
+    depends_on:
+      - mysql-db
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_proxy
+    restart: unless-stopped
+    networks:
+      - my_app_network
+    ports:
+      - "80:80"
+    volumes:
+      - ~/iris-system-rec/nginx-config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - rails-app
+
+volumes:
+  mysql_data:
+
+networks:
+  my_app_network:
+    driver: bridge
