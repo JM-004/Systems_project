@@ -2,11 +2,9 @@ FROM ruby:3.4.2
 
 RUN apt-get update -qq && apt-get install -y \
     nodejs \
-    postgresql-client \
+    default-mysql-client \
     libxml2-dev \
     libxslt-dev \
-    sqlite3 \
-    libsqlite3-dev \
     tzdata \
     git \
     build-essential
