@@ -10,7 +10,34 @@ This task involves containerizing a **Ruby on Rails application** using Docker. 
 ### **1️⃣ Create a `Dockerfile`**
 Create a file named `Dockerfile` in the project root with the following content:
 
-![Screenshot 2025-03-16 012844](https://github.com/user-attachments/assets/53ae15e4-da1e-4573-ab27-2d375e1a0e18)
+```
+FROM ruby:3.4.2
+
+RUN apt-get update -qq && apt-get install -y \
+    nodejs \
+    libxml2-dev \
+    libxslt-dev \
+    sqlite3 \
+    libsqlite3-dev \
+    tzdata \
+    git \
+    build-essential
+
+RUN gem install bundler:2.3.3
+
+WORKDIR /app
+
+COPY Gemfile Gemfile.lock ./
+
+RUN bundle _2.3.3_ install
+
+COPY . .
+
+EXPOSE 3000
+
+CMD ["rails", "server", "-b", "0.0.0.0"]
+
+```
 
 ---
 
