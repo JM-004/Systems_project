@@ -1,89 +1,64 @@
-# 🚀 Task 4: Nginx Reverse Proxy for Rails App
+# **IRIS Systems Recruitment - Task 5**
 
-## 📌 Overview
-This document outlines the steps taken to **Launch an Nginx container, and configure it as a reverse proxy to the rails application**.
+## **Task Description**
+Launch 2 more containers of rail application.All three containers should be able to connect to a single database container. Configure Nginx container to load balance incoming requests between the three containers.
+.
 
----
+## **Steps Taken**
+### **1️⃣ Deploying Three Rails Application Containers**
 
-## 📌 Steps Taken
-
-### 1️⃣ Pulling the Nginx Docker Image:
+Launched two more Rails app containers on the same network with the same image "my-rails-app":
 ```sh
-docker pull nginx:latest
+docker run -d --name rails-app-2 --network my_app_network my-rails-app
+docker run -d --name rails-app-3 --network my_app_network my-rails-app
 ```
 
----
+### **2️⃣Configure Nginx container to load balance incoming requests between the three containers**
 
-### 2️⃣ Creating an Nginx Configuration File
-- Created a directory for Nginx configuration:
-
-```sh
-mkdir nginx-config
-```
-
-- Created nginx.conf file inside nginx-config
-```
-nano nginx-config/nginx.conf
-```
-
-- Added configuration:
+Edited `nginx.conf` to distribute traffic among the Rails app containers:
+I have used ip hash method for load balancing.
 ```
 events { }
 
 http {
     upstream rails_app {
-        server my-rails-container:3000; # Define the backend Rails server
+        ip_hash;
+        server my-rails-container:3000;
+        server rails-app-2:3000;
+        server rails-app-3:3000;
     }
 
     server {
-        listen 80;  # Listen for HTTP traffic on port 80
+        listen 80;
 
         location / {
-            proxy_pass http://rails_app;  # Forward requests to the Rails container
+            proxy_pass http://rails_app;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         }
     }
 }
+```
+
+### **3️⃣ Migrating data on the 2 new rail containers**
+
+
+```
+docker exec -it rails-app-2 rails db:migrate
+docker exec -it rails-app-3 rails db:migrate
 
 ```
 
----
-
-### 3️⃣ Running Nginx container
-- Running it on my_app_network that i created during task 3
+### **4️⃣ Verification**
+- We can access the website on
 ```
-docker run -d --name nginx_proxy \
-    --network my_app_network \
-    -p 80:80 \
-    -v ~/iris-system-rec/nginx-config/nginx.conf:/etc/nginx/nginx.conf:ro \
-    nginx:latest
-
+localhost:80
 ```
 
----
-### 4️⃣ Starting Rails and MySQL container
-```
-docker start my-rails-container
-docker start mysql-db
-```
-![Screenshot 2025-03-19 224537](https://github.com/user-attachments/assets/aa7925a1-c63c-478c-b862-bcba0092c6ab)
 
----
-### 5️⃣ Testing the Setup
-Rails app can now be accessed through
-```
-http://localhost:80
-```
----
-### 6️⃣ The website is up and running
----
-![Screenshot 2025-03-19 224815](https://github.com/user-attachments/assets/7bdb7d04-45a6-4699-a52d-ebfbc8e806c7)
-
-- Post that i created in a previous task can be seen here:
-
-![Screenshot 2025-03-19 224826](https://github.com/user-attachments/assets/7cb8d883-7947-4c40-bfce-8562ee7a05ba)
-
-
+## **Conclusion**
+Task 5 was successfully completed with:
+- **3 Rails containers** connected to a **single MySQL container**.
+- **Nginx as a load balancer**.
 
