@@ -4,9 +4,6 @@ RUN apt-get update -qq && apt-get install -y \
     nodejs \
     libxml2-dev \
     libxslt-dev \
-    sqlite3 \
-    libsqlite3-dev \
-    tzdata \
     git \
     build-essential
 
