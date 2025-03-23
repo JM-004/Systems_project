@@ -2,7 +2,6 @@ FROM ruby:3.4.2
 
 RUN apt-get update -qq && apt-get install -y \
     nodejs \
-    postgresql-client \
     libxml2-dev \
     libxslt-dev \
     sqlite3 \
