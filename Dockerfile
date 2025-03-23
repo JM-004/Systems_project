@@ -2,10 +2,8 @@ FROM ruby:3.4.2
 
 RUN apt-get update -qq && apt-get install -y \
     nodejs \
-    default-mysql-client \
     libxml2-dev \
     libxslt-dev \
-    tzdata \
     git \
     build-essential
 
