@@ -4,7 +4,6 @@ RUN apt-get update -qq && apt-get install -y \
     nodejs \
     libxml2-dev \
     libxslt-dev \
-    tzdata \
     git \
     build-essential
 
