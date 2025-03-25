@@ -1,89 +1,71 @@
-# 🚀 Task 4: Nginx Reverse Proxy for Rails App
+# **IRIS Systems Recruitment - Task 6**
 
-## 📌 Overview
-This document outlines the steps taken to **Launch an Nginx container, and configure it as a reverse proxy to the rails application**.
+## **Task Description**
+Enable persistence for the **database (MySQL) data** and **Nginx configuration files** so that they are available even when the containers go down.
 
----
+## **Steps Taken**
 
-## 📌 Steps Taken
+### **1️⃣ Enabling Persistence for MySQL Database**
 
-### 1️⃣ Pulling the Nginx Docker Image:
+Created a **Docker volume** to persist MySQL data:
 ```sh
-docker pull nginx:latest
+ docker volume create mysql_data
+```
+Started sql container with the following command
+```
+docker run --name mysql-db \
+    --network my_app_network \
+    -e MYSQL_ROOT_PASSWORD=student \
+    -e MYSQL_DATABASE=rails_app_db \
+    -e MYSQL_USER=jyoti \
+    -e MYSQL_PASSWORD=jyoti \
+    -v mysql_data:/var/lib/mysql \
+    -d mysql:latest
 ```
 
----
-
-### 2️⃣ Creating an Nginx Configuration File
-- Created a directory for Nginx configuration:
-
-```sh
-mkdir nginx-config
-```
-
-- Created nginx.conf file inside nginx-config
-```
-nano nginx-config/nginx.conf
-```
-
-- Added configuration:
-```
-events { }
-
-http {
-    upstream rails_app {
-        server my-rails-container:3000; # Define the backend Rails server
-    }
-
-    server {
-        listen 80;  # Listen for HTTP traffic on port 80
-
-        location / {
-            proxy_pass http://rails_app;  # Forward requests to the Rails container
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        }
-    }
-}
-
-```
-
----
-
-### 3️⃣ Running Nginx container
-- Running it on my_app_network that i created during task 3
+### **2️⃣ Enabling Persistence for Nginx Configuration**
+Use bind mount while starting nginx container
 ```
 docker run -d --name nginx_proxy \
     --network my_app_network \
     -p 80:80 \
     -v ~/iris-system-rec/nginx-config/nginx.conf:/etc/nginx/nginx.conf:ro \
     nginx:latest
-
 ```
 
----
-### 4️⃣ Starting Rails and MySQL container
+### **3️⃣ Verification**
+
+#### ✅ **Checking MySQL Persistence**
+1. Inserted test data into MySQL.
+2. Stopped the sql container and removed it.
+3. Ran it again with the same volume,
+4. Data that i entered earlier still exists
+
+
+![Screenshot 2025-03-23 193922](https://github.com/user-attachments/assets/5f6c87e3-39aa-4bf9-b8e6-8f141171b7f7)
+
+#### ✅ **Checking Nginx Configuration Persistence**
+1. Added an extra line to nginx.conf file to check persistence.
+2. Stopped and removed the container.
+3. Added a new nginx container using bind mount.
 ```
-docker start my-rails-container
-docker start mysql-db
+docker run -d --name nginx_proxy \
+    --network my_app_network \
+    -p 80:80 \
+    -v ~/iris-system-rec/nginx-config/nginx.conf:/etc/nginx/nginx.conf:ro \
+    nginx:latest
 ```
-![Screenshot 2025-03-19 224537](https://github.com/user-attachments/assets/aa7925a1-c63c-478c-b862-bcba0092c6ab)
+5. ran the following command to check nginx.conf
 
----
-### 5️⃣ Testing the Setup
-Rails app can now be accessed through
 ```
-http://localhost:80
+docker exec -it nginx_proxy cat /etc/nginx/nginx.conf
 ```
----
-### 6️⃣ The website is up and running
----
-![Screenshot 2025-03-19 224815](https://github.com/user-attachments/assets/7bdb7d04-45a6-4699-a52d-ebfbc8e806c7)
+5. The extra line added is still there, proving nginx is persistent
 
-- Post that i created in a previous task can be seen here:
-
-![Screenshot 2025-03-19 224826](https://github.com/user-attachments/assets/7cb8d883-7947-4c40-bfce-8562ee7a05ba)
+![Screenshot 2025-03-23 194142](https://github.com/user-attachments/assets/4b993e92-14d7-4f81-8e25-2a987c8db33b)
+![Screenshot 2025-03-23 194154](https://github.com/user-attachments/assets/178c737d-46f0-4b3f-af5b-ea7f60262c65)
 
 
+## **Conclusion**
+Persistence was successfully implemented for **MySQL database data** and **Nginx configuration files** using **Docker volumes and bind mounts**, ensuring that data is retained even when containers are stopped or removed.
 
