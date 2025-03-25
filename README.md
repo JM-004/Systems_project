@@ -29,7 +29,7 @@ services:
   rails-app:
     build: .
     deploy:
-      replicas: 3  # Runs 3 instances of the Rails app
+      replicas: 3 
     restart: unless-stopped
     networks:
       - my_app_network
