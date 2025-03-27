@@ -47,4 +47,5 @@ volumes:
 
 networks:
   my_app_network:
+    name: my_app_network
     driver: bridge
