@@ -1,59 +1,66 @@
-# Task 8: Rate Limiting in Nginx
+# 🚀 BONUS TASK 1 - GitHub Actions: Build and Push Docker Image
 
-## Overview
-This task focuses on implementing and testing rate limiting in Nginx to control the number of requests a client can make within a specified time frame. Rate limiting helps prevent abuse, DDoS attacks, and excessive load on the server.
+## 🛠️ Setup Instructions
 
-## Configuration
-To enable rate limiting, the following configuration is used in `nginx.conf`:
+### 1️⃣ Prerequisites
+- A **Docker Hub account**.
+- A GitHub repository where this workflow runs.
 
-```nginx
-http {
-    limit_req_zone $binary_remote_addr zone=one:10m rate=5r/s;
+### 2️⃣ Set Up Secrets in GitHub
+You need to add **secrets** in your GitHub repository:
 
-    upstream rails_app {
-        ip_hash;
-        server iris-system-rec-rails-app-1:3000;
-        server iris-system-rec-rails-app-2:3000;
-        server iris-system-rec-rails-app-3:3000;
-    }
+1. Go to **Settings** → **Secrets and variables** → **Actions**.
+2. Click **New repository secret** and add:
+   - `DOCKER_USERNAME` → Your Docker Hub username.
+   - `DOCKER_PASSWORD` → Your Docker Hub password or access token.
 
-    server {
-        listen 80;
-        server_name localhost;
+### 3️⃣ Workflow File (`.github/workflows/docker-build.yml`)
+```yaml
+name: Build and Push Docker Image
 
-        location /users/sign_in {
-            limit_req zone=one burst=10 nodelay;
-            
-            proxy_pass http://rails_app;
-            proxy_set_header Host $host;
-            proxy_set_header X-Real-IP $remote_addr;
-            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        }
+on:
+  push:
+    branches:
+      - bonus-1  
+  pull_request:
+    branches:
+      - bonus-1
+  workflow_dispatch: 
 
-        location / {
-            proxy_pass http://rails_app;
-        }
-    }
-}
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Login to Docker Hub
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - name: Build Docker Image
+        run: |
+          docker build -t ${{ secrets.DOCKER_USERNAME }}/rails-app:latest .
+      
+      - name: Push Docker Image to Docker Hub
+        run: |
+          docker push ${{ secrets.DOCKER_USERNAME }}/rails-app:latest
 ```
 
-### Explanation of Parameters
-- `limit_req_zone $binary_remote_addr zone=one:10m rate=5r/s;`  
-  Defines a shared memory zone `one` (10MB) to store request limits. Limits requests from each unique IP to **5 requests per second**.
-- `limit_req zone=one burst=10 nodelay;`  
-  Allows temporary bursts of up to **10** requests beyond the defined rate limit, but without delay.
-- `proxy_pass http://rails_app;`  
-  Forwards requests to the backend Rails application.
+## 🏃 Running the Workflow
+### ✅ Automatically (On Code Push)
+- Push changes to the `bonus-1` branch:
 
-## Testing Rate Limiting
-To verify the rate limiting configuration, use the following methods:
-
-### 1. cURL Loop
-```sh
-for i in {1..50}; do curl -I http://localhost/users/sign_in; done
-```
-- Check for `HTTP/1.1 503 Service Temporarily Unavailable` in the output.
+### ✅ Manually Trigger via GitHub Actions
+1. Go to your **GitHub repo** → **Actions**.
+2. Select **"Build and Push Docker Image"**.
+3. Click **"Run workflow"**.
+![Screenshot 2025-03-29 184923](https://github.com/user-attachments/assets/2784ed2a-b9f4-419e-b14e-10bc7158d2be)
 
 
+## 🔍 Verifying the Image in Docker Hub and pulling it 
+![Screenshot 2025-03-29 185048](https://github.com/user-attachments/assets/426590fc-5614-453f-b29a-32b6852e80db)
+
+![Screenshot 2025-03-29 185857](https://github.com/user-attachments/assets/e2c4f93f-1ec9-4715-bc49-93ee37e2854c)
 
 
