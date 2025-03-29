@@ -8,3 +8,4 @@
 | Task 6 | [task-6](https://github.com/JM-2004/iris-systems-recruitment-task-2025-JM-2004/tree/task-6) |
 | Task 7 | [task-7](https://github.com/JM-2004/iris-systems-recruitment-task-2025-JM-2004/tree/task-7) |
 | Task 8 | [task-8](https://github.com/JM-2004/iris-systems-recruitment-task-2025-JM-2004/tree/task-8) |
+| Bonus task | [bonus-1](https://github.com/JM-2004/iris-systems-recruitment-task-2025-JM-2004/tree/bonus-1) |
